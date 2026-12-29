@@ -1,0 +1,77 @@
+---
+// A moon (night) or sun (day) with technologies circling it. The still pictures
+// show straight away; src/scripts/scene.ts then draws the live version on the
+// canvas and moves the planets, which pass in front of and behind the sphere.
+import { getImage } from "astro:assets";
+import moon from "../assets/scene/moon.png";
+import sun from "../assets/scene/sun.png";
+import { orbits, place } from "../scripts/orbits";
+
+const still = (src: ImageMetadata) => getImage({ src, width: 640, format: "webp", quality: 72 });
+const [night, day] = await Promise.all([still(moon), still(sun)]);
+---
+
+<div class="orbit" data-orbit>
+  <div class="rig" data-rig style={`--moon:url(${night.src});--sun:url(${day.src})`}>
+    {(["back", "front"] as const).map((side) => (
+      <svg class={side} viewBox="-50 -50 100 100" aria-hidden="true">
+        {orbits.map((o) => (
+          <path d={`M${-o.rx} 0A${o.rx} ${o.ry} 0 0 ${side === "back" ? 1 : 0} ${o.rx} 0`} transform={`rotate(${o.tilt})`} />
+        ))}
+      </svg>
+    ))}
+    <div class="sphere"><canvas></canvas></div>
+    {orbits.flatMap((o, i) => o.planets.map((p) => {
+      const at = place(o, p.at);
+      return (
+        <span
+          class:list={["planet", { dot: !p.label }]}
+          data-planet={`${i},${p.at}`}
+          style={`transform:translate(${at.x.toFixed(2)}cqw,${at.y.toFixed(2)}cqw) scale(${at.scale.toFixed(3)});z-index:${at.front ? 4 : 1}`}
+          aria-hidden="true"
+        ><b>{p.label}</b></span>
+      );
+    }))}
+    <button class="core" type="button" data-theme-toggle aria-label="Switch between day and night theme"></button>
+  </div>
+</div>
+
+<style>
+  .orbit { position: relative; z-index: 1; width: min(100%, 42rem); aspect-ratio: 1; margin-inline: auto; container-type: inline-size; }
+  .rig { position: absolute; inset: 0; }
+  .rig svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: light-dark(oklch(0.42 0.1 255), oklch(0.82 0.09 280)); stroke-width: 0.22; pointer-events: none; }
+  .back { z-index: 0; opacity: 0.4; }
+  .front { z-index: 3; opacity: 0.85; }
+
+  .sphere { position: absolute; z-index: 2; inset: 9%; background: var(--moon) center / 100% no-repeat; pointer-events: none; }
+  :global([data-theme="light"]) .sphere { background-image: var(--sun); }
+  .sphere.live { background-image: none; }
+  canvas { width: 100%; height: 100%; opacity: 0; }
+  .live canvas { opacity: 1; }
+
+  .core { position: absolute; z-index: 5; inset: 24.6%; border: 0; border-radius: 50%; background: transparent; }
+  .core:focus-visible { border-radius: 50%; }
+
+  .planet { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; will-change: transform; }
+  .planet b {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid light-dark(oklch(1 0 0 / 0.9), oklch(0.8 0.1 285 / 0.55));
+    border-radius: 999px;
+    background: light-dark(oklch(0.99 0.01 235 / 0.94), oklch(0.27 0.09 280 / 0.92));
+    box-shadow: 0 0 1.5rem light-dark(oklch(0.5 0.1 240 / 0.28), oklch(0.62 0.2 285 / 0.5));
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .dot b { width: 0.8rem; height: 0.8rem; padding: 0; border: 0; background: var(--bolt); box-shadow: 0 0 1.1rem 0.15rem var(--bolt); }
+  .dot:nth-of-type(odd) b { background: light-dark(oklch(0.55 0.17 255), oklch(0.86 0.1 215)); box-shadow: 0 0 1.1rem 0.15rem light-dark(oklch(0.55 0.17 255 / 0.5), oklch(0.8 0.13 215)); }
+
+  @media (max-width: 60rem) {
+    .orbit { width: min(100%, 27rem); }
+    .planet b { padding: 0.25rem 0.7rem; font-size: 0.8125rem; }
+    .dot b { width: 0.65rem; height: 0.65rem; padding: 0; }
+  }
+</style>

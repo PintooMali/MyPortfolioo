@@ -1,9 +1,0 @@
-section {
-  padding: 8rem 0;
-  position: relative;
-
-  @include respond(phone) {
-    padding: 5rem 1rem;
-    border: none;
-  }
-}

@@ -1,0 +1,175 @@
+/* Two scenes share one set of tokens: day (light) and night (dark). */
+:root {
+  color-scheme: light dark;
+
+  --sky: light-dark(oklch(0.89 0.055 235), oklch(0.2 0.055 270));
+  --paper: light-dark(oklch(0.985 0.005 235), oklch(0.17 0.04 270));
+  --surface: light-dark(oklch(0.955 0.013 235), oklch(0.225 0.047 270));
+  --line: light-dark(oklch(0.85 0.022 240), oklch(0.34 0.05 270));
+  --line-sky: light-dark(oklch(0.73 0.07 240), oklch(0.4 0.07 270));
+  --ink: light-dark(oklch(0.25 0.07 268), oklch(0.96 0.012 250));
+  --ink-soft: light-dark(oklch(0.43 0.05 265), oklch(0.79 0.03 255));
+  --field-line: light-dark(oklch(0.6 0.04 255), oklch(0.58 0.05 262));
+  --bolt: oklch(0.81 0.158 72);
+  --on-bolt: oklch(0.25 0.07 268);
+  --error: light-dark(oklch(0.5 0.19 25), oklch(0.76 0.14 22));
+
+  --sky-night:
+    radial-gradient(60rem 26rem at 72% 100%, oklch(0.74 0.17 55 / 0.75), transparent 70%),
+    radial-gradient(50rem 34rem at 12% 78%, oklch(0.5 0.2 345 / 0.42), transparent 70%),
+    radial-gradient(46rem 34rem at 76% 34%, oklch(0.45 0.19 285 / 0.5), transparent 70%),
+    linear-gradient(oklch(0.15 0.055 275), oklch(0.22 0.09 280) 45%, oklch(0.36 0.15 310) 78%, oklch(0.56 0.18 25));
+  --sky-day:
+    radial-gradient(46rem 38rem at 74% 42%, oklch(0.985 0.025 220 / 0.9), transparent 72%),
+    linear-gradient(oklch(0.75 0.115 242), oklch(0.86 0.075 235) 52%, oklch(0.94 0.035 230) 74%, oklch(0.95 0.05 60));
+
+  --font: var(--font-archivo);
+  --step-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --step-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --step-h2: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem);
+  --step-name: clamp(4.25rem, 0.5rem + 12vw, 10.5rem);
+  --step-h1: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --section: clamp(4.5rem, 3rem + 7vw, 8.5rem);
+  --header: 4.25rem;
+  --radius: 0.75rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+h1, h2, h3 { line-height: 1.05; text-wrap: balance; }
+h1, h2 { font-stretch: 125%; font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: var(--step-h2); }
+h3 { font-size: var(--step-h3); font-weight: 700; letter-spacing: -0.012em; line-height: 1.2; }
+p { text-wrap: pretty; }
+
+::selection { background: var(--bolt); color: var(--on-bolt); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(100%, 80rem); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+.section-head { margin-bottom: clamp(2.25rem, 1.5rem + 3vw, 4rem); }
+.section-head p { margin-top: 0.75rem; font-size: var(--step-lead); color: var(--ink-soft); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn-primary { background: var(--bolt); border-color: var(--bolt); color: var(--on-bolt); }
+.btn-primary:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--bolt);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-thickness 0.15s;
+}
+.text-link:hover { text-decoration-thickness: 4px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+::placeholder { color: var(--ink-soft); opacity: 1; }
+
+/* Day fades to night. Only large areas fade, so the switch stays cheap. */
+body, .section { transition: background-color 0.8s; }
+
+/* Things rise into place as they scroll in. Browsers without scroll-driven
+   animations simply show them in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise var(--ease) both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .section-head h2 { animation: wipe var(--ease) both; animation-timeline: view(); animation-range: entry 20% cover 28%; }
+  }
+}
+@keyframes rise { from { transform: translateY(4.5rem); } }
+@keyframes wipe { from { clip-path: inset(-10% 100% -20% 0); transform: translateX(-2rem); } to { clip-path: inset(-10% -5% -20% 0); } }
+
+/* Leans towards the pointer, with a soft light where the pointer is. */
+[data-tilt] { position: relative; transform: perspective(70rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.35s var(--ease); }
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: radial-gradient(26rem at var(--gx, 50%) var(--gy, 50%), oklch(0.9 0.09 290 / 0.2), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+[data-tilt]:hover::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

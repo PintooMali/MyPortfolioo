@@ -1,0 +1,26 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page not found — Pintu Mali" noindex>
+  <Header base="/" />
+  <main id="top">
+    <div class="wrap">
+      <h1>Lost in space</h1>
+      <p>This page doesn't exist, or it has moved.</p>
+      <a class="btn btn-primary" href="/">Back to the home page</a>
+    </div>
+  </main>
+  <Footer />
+  <script>
+    import "../scripts/site";
+  </script>
+</BaseLayout>
+
+<style>
+  main { display: grid; align-items: center; min-height: calc(100svh - 11rem); padding-block: 4rem; background: var(--sky); }
+  h1 { font-size: var(--step-h1); }
+  p { margin-block: 1.25rem 2rem; font-size: var(--step-lead); }
+</style>

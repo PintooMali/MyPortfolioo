@@ -1,0 +1,60 @@
+---
+import { Picture } from "astro:assets";
+import { ArrowUpRight } from "@lucide/astro";
+import portrait from "../assets/profile.png";
+import { profile } from "../data/profile";
+---
+
+<section class="section" id="about">
+  <div class="wrap grid">
+    <div class="photo" data-tilt><Picture
+      src={portrait}
+      alt="Pintu Mali taking a mirror selfie in an office corridor"
+      width={940}
+      height={1175}
+      fit="cover"
+      widths={[360, 560, 760, 940]}
+      sizes="(max-width: 60rem) min(90vw, 28rem), 29rem"
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      loading="lazy"
+      class="portrait"
+    /></div>
+    <div>
+      <div class="section-head">
+        <h2>About Me</h2>
+        <p>Who I am</p>
+      </div>
+      <div class="prose">
+        {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <dl class="stats">
+        {profile.stats.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <a class="btn" href={profile.resumeUrl} target="_blank" rel="noopener">
+        View Resume <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(2.5rem, 7vw, 6.5rem); }
+  .section-head { margin-bottom: 2rem; }
+  .grid :global(.portrait) { width: 100%; border-radius: var(--radius); }
+  .prose { display: grid; gap: 1.25rem; max-width: 40rem; color: var(--ink-soft); font-size: 1.125rem; }
+  .prose p:first-child { color: var(--ink); }
+  .stats { display: flex; flex-wrap: wrap; gap: 1rem clamp(2rem, 5vw, 4rem); margin-block: 2.25rem; }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  dd { margin: 0; font-size: 3rem; font-weight: 700; font-stretch: 125%; line-height: 1; letter-spacing: -0.03em; }
+  dt { margin-top: 0.4rem; color: var(--ink-soft); }
+  @media (max-width: 45rem) {
+    .grid { grid-template-columns: 1fr; }
+    .grid :global(.portrait) { max-width: 28rem; }
+  }
+</style>

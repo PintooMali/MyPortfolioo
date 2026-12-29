@@ -1,0 +1,69 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import { profile } from "../data/profile";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** Schema.org JSON-LD for the page. */
+  schema?: Record<string, unknown>;
+  /** Fixes the page to one theme. Other pages start at night until the visitor picks. */
+  theme?: "light" | "dark";
+}
+
+const { title = site.title, description = site.description, noindex = false, schema, theme } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL("/og-image.png", Astro.site);
+---
+
+<!doctype html>
+<html lang={site.locale} data-theme={theme ?? "dark"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name}, ${profile.jobTitle}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {!noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <meta name="theme-color" content="#0a0d22" />
+
+    <Font cssVariable="--font-archivo" preload />
+    {
+      !theme && (
+        <script is:inline>
+          // Runs before first paint so a saved theme never flashes the wrong colours.
+          try {
+            const saved = localStorage.getItem("theme");
+            if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+          } catch {}
+        </script>
+      )
+    }
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

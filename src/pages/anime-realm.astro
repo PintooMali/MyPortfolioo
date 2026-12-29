@@ -1,0 +1,89 @@
+---
+import { ArrowLeft, ChevronLeft, ChevronRight, Dices, Grid3x3, Heart, Search, X } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/anime-realm.css";
+---
+
+<BaseLayout title="Anime Realm — Pintu Mali" description="A passphrase-protected corner of Pintu Mali's portfolio." noindex theme="dark">
+  <main class="realm">
+    <section class="gate" id="gate">
+      <form id="gate-form">
+        <h1>🌸 Enter the Isekai</h1>
+        <p>This world is protected. Speak the passphrase.</p>
+        <label class="sr-only" for="passphrase">Passphrase</label>
+        <input id="passphrase" type="password" placeholder="Enter passphrase..." autocomplete="off" aria-describedby="gate-error" />
+        <p class="gate-error" id="gate-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Enter ✨</button>
+        <a class="text-link" href="/"><ArrowLeft size={18} aria-hidden="true" /> Back to portfolio</a>
+      </form>
+    </section>
+
+    <div id="world" hidden>
+      <a class="round close-world" href="/" aria-label="Leave the Anime Realm"><X size={20} aria-hidden="true" /></a>
+      <h1 class="sr-only" id="world-title" tabindex="-1">Anime Realm</h1>
+      <section class="carousel" aria-label="Featured anime">
+        <div class="track" id="track"></div>
+        <div class="dots" id="dots"></div>
+      </section>
+
+      <div class="wrap library">
+        <div class="toolbar">
+          <div class="search">
+            <Search size={18} aria-hidden="true" />
+            <label class="sr-only" for="search">Search anime</label>
+            <input id="search" type="search" placeholder="Search anime..." />
+          </div>
+          <label class="sr-only" for="sort">Sort by</label>
+          <select id="sort">
+            <option value="default">Default</option>
+            <option value="rating">Top Rated</option>
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+          </select>
+          <button id="fav-filter" class="tool" type="button" aria-pressed="false" aria-label="Favourites only" title="Favourites only"><Heart size={18} aria-hidden="true" /></button>
+          <button id="random" class="tool" type="button" aria-label="Random anime" title="Random anime"><Dices size={18} aria-hidden="true" /></button>
+          <button id="view" class="tool" type="button" aria-pressed="false" aria-label="Poster wall view" title="Poster wall view"><Grid3x3 size={18} aria-hidden="true" /></button>
+          <div class="genres" id="genres" role="group" aria-label="Filter by genre"></div>
+        </div>
+        <section id="spotlight" aria-label="Anime of the Month"></section>
+        <h2>My Anime World <span id="count" aria-live="polite"></span></h2>
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <div class="petals" id="petals" aria-hidden="true"></div>
+      <button class="now-watching" id="now-watching" type="button" hidden>
+        <span class="pulse" aria-hidden="true"></span> Now Watching <strong></strong>
+      </button>
+      <aside class="quote" id="quote" aria-label="Quote of the day" hidden>
+        <blockquote></blockquote>
+        <cite></cite>
+        <button type="button" aria-label="Close quote"><X size={16} aria-hidden="true" /></button>
+      </aside>
+    </div>
+  </main>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="detail-bar">
+      <button class="tool wide" id="detail-back" type="button"><ArrowLeft size={18} aria-hidden="true" /> Back</button>
+      <h2 id="detail-title"></h2>
+      <span class="viewers" id="viewers"></span>
+      <button class="tool wide" id="theater" type="button">🎬 Theater Mode</button>
+    </div>
+    <div class="detail-hero" id="detail-hero"></div>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+    <img id="lightbox-img" alt="" />
+    <button class="round lb-close" type="button" aria-label="Close"><X size={20} aria-hidden="true" /></button>
+    <button class="round lb-prev" type="button" aria-label="Previous image"><ChevronLeft aria-hidden="true" /></button>
+    <button class="round lb-next" type="button" aria-label="Next image"><ChevronRight aria-hidden="true" /></button>
+    <p id="lightbox-count" aria-live="polite"></p>
+  </dialog>
+
+  <canvas id="confetti" popover="manual" aria-hidden="true"></canvas>
+
+  <script>
+    import "../scripts/anime-realm/main";
+  </script>
+</BaseLayout>

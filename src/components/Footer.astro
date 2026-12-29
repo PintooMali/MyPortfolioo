@@ -1,0 +1,38 @@
+---
+import { ArrowUp } from "@lucide/astro";
+import { profile, socials } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+
+const github = socials.find((s) => s.id === "github")!;
+---
+
+<footer>
+  <div class="wrap bar">
+    <p>
+      © <span data-year>{new Date().getFullYear()}</span> — Built by{" "}
+      <a href={github.href} target="_blank" rel="noopener noreferrer">{profile.name}</a>
+    </p>
+    <ul>
+      {socials.map((s) => (
+        <li><a class="icon" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><BrandIcon name={s.id} size={22} /></a></li>
+      ))}
+    </ul>
+    <a class="text-link" href="#top">Back to top <ArrowUp size={18} aria-hidden="true" /></a>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--paper); }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 1.75rem;
+  }
+  .bar::before { content: ""; width: 100%; border-top: 1px solid var(--line); }
+  ul { display: flex; gap: 0.25rem; }
+  .icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; transition: background-color 0.2s; }
+  .icon:hover { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+</style>

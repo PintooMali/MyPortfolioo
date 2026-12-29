@@ -1,0 +1,80 @@
+---
+import { Mail, Send } from "@lucide/astro";
+import { profile, socials } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
+import Horizon from "./Horizon.astro";
+import Stars from "./Stars.astro";
+
+const direct = socials.filter((s) => s.id !== "instagram");
+---
+
+<section class="section contact" id="contact">
+  <div class="dusk" aria-hidden="true"></div>
+  <Stars seed={99} />
+  <div class="wrap grid">
+    <div>
+      <div class="section-head">
+        <h2>Contact</h2>
+        <p>Let's work together</p>
+      </div>
+      <p class="intro">{profile.contactIntro}</p>
+      <ul class="direct">
+        <li>
+          <a class="text-link" href={`mailto:${profile.email}`}><Mail size={20} aria-hidden="true" />{profile.email}</a>
+        </li>
+        {direct.map((s) => (
+          <li>
+            <a class="text-link" href={s.href} target="_blank" rel="noopener noreferrer"><BrandIcon name={s.id} />{s.display}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <form action={`mailto:${profile.email}`} method="get" data-contact-form>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="your@email.com" required />
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="body" rows="6" placeholder="Tell me about your project..." required></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Send Message <Send size={18} aria-hidden="true" /></button>
+      <p class="hint">Opens your email app with the message filled in.</p>
+    </form>
+  </div>
+  <Horizon again />
+</section>
+
+<style>
+  .contact { position: relative; overflow: clip; padding-bottom: clamp(13rem, 24vw, 23rem); background: var(--sky-day); }
+  .dusk { position: absolute; inset: 0; background: linear-gradient(var(--paper), transparent 45%), var(--sky-night); transition: opacity 1.1s; }
+  :global([data-theme="light"]) .dusk { opacity: 0; }
+  .grid { position: relative; z-index: 3; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 7vw, 6.5rem); }
+  .section-head { margin-bottom: 2rem; }
+  .section-head p { color: var(--ink); }
+  .intro { max-width: 32rem; font-size: 1.125rem; }
+  .direct { margin-top: 1.75rem; }
+  .direct a { overflow-wrap: anywhere; }
+  form { display: grid; gap: 1.25rem; align-content: start; }
+  .field { display: grid; gap: 0.4rem; }
+  label { font-weight: 650; }
+  input, textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: 1.0625rem;
+  }
+  textarea { resize: vertical; }
+  input:hover, textarea:hover { border-color: var(--ink); }
+  .btn { justify-self: start; }
+  .hint { margin-top: -0.5rem; font-size: 0.9375rem; }
+  @media (max-width: 60rem) { .grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,99 @@
+---
+import { Picture } from "astro:assets";
+import { ArrowUpRight, Mail } from "@lucide/astro";
+import { render, type CollectionEntry } from "astro:content";
+import BrandIcon from "./BrandIcon.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, subtitle, featured, image, imageAlt, trimTop, tags, status, links } = project.data;
+const { Content } = await render(project);
+---
+
+<article class:list={["card", "rise", { featured }]}>
+  <div class="tilt" data-tilt>
+  <div class="shot" style={`--shot-height:${(100 / (1 - trimTop)).toFixed(2)}%`}>
+    <Picture
+      src={image}
+      alt={imageAlt}
+      widths={[400, 640, 960, 1280].filter((w) => w <= image.width)}
+      sizes={featured
+        ? "(max-width: 60rem) 92vw, 44rem"
+        : "(max-width: 45rem) 92vw, (max-width: 60rem) 45vw, 25rem"}
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      loading="lazy"
+    />
+  </div>
+  <div class="body">
+    <h3>{title}</h3>
+    {subtitle && <p class="sub">{subtitle}</p>}
+    <div class="desc"><Content /></div>
+    <ul class="tags" aria-label="Technologies">{tags.map((tag) => <li>{tag}</li>)}</ul>
+    <div class="links">
+      {links.map(({ label, href, kind }) => {
+        const external = kind !== "contact";
+        return (
+          <a class="text-link" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+            {kind === "source" && <BrandIcon name="github" size={18} />}
+            {kind === "contact" && <Mail size={18} aria-hidden="true" />}
+            {label}
+            <span class="sr-only">: {title}</span>
+            {kind === "live" && <ArrowUpRight size={18} aria-hidden="true" />}
+          </a>
+        );
+      })}
+      {status && <span class="status">{status}</span>}
+    </div>
+  </div>
+  </div>
+</article>
+
+<style>
+  .card { perspective: 70rem; }
+  .tilt {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .shot { position: relative; overflow: hidden; aspect-ratio: 3 / 2; background: var(--line); }
+  .shot :global(img) {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: var(--shot-height);
+    object-fit: cover;
+    transform-origin: 50% 100%;
+    transition: transform 0.5s var(--ease);
+  }
+  .tilt:hover .shot :global(img) { transform: scale(1.03); }
+  .body { display: flex; flex: 1; flex-direction: column; padding: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+  .sub { margin-top: 0.3rem; font-weight: 600; }
+  .desc { margin-top: 0.75rem; color: var(--ink-soft); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 1.25rem 0.75rem; }
+  .tags li { padding: 0.2rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.875rem; font-weight: 550; line-height: 1.5; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-top: auto; }
+  .status { color: var(--ink-soft); font-size: 0.9375rem; }
+
+  .featured { grid-column: 1 / -1; }
+  /* In the two-column layout the last card would sit alone, so it fills the row. */
+  @media (min-width: 45.01rem) and (max-width: 60rem) {
+    .card:last-child { grid-column: 1 / -1; }
+    .card:last-child .tilt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card:last-child .shot { aspect-ratio: auto; }
+  }
+  @media (min-width: 60rem) {
+    .featured .tilt { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .featured .shot { aspect-ratio: auto; min-height: 31rem; }
+    .featured .body { justify-content: center; padding: clamp(2rem, 4vw, 3.5rem); }
+    .featured h3 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); font-stretch: 120%; letter-spacing: -0.025em; }
+    .featured .desc { font-size: 1.125rem; }
+    .featured .links { margin-top: 0; }
+  }
+</style>

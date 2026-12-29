@@ -1,0 +1,68 @@
+---
+import { getImage } from "astro:assets";
+import portrait from "../assets/profile.png";
+import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
+import Experience from "../components/Experience.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import Skills from "../components/Skills.astro";
+import { profile, socials } from "../data/profile";
+import { certifications, education, jobs } from "../data/experience";
+import { site } from "../data/site";
+import { skillGroups, skillName } from "../data/skills";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const url = new URL("/", Astro.site).href;
+const photo = await getImage({ src: portrait, width: 940, height: 1175, fit: "cover", format: "jpg" });
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${url}#website`, url, name: profile.name, inLanguage: site.locale },
+    {
+      "@type": "ProfilePage",
+      "@id": `${url}#page`,
+      url,
+      name: site.title,
+      isPartOf: { "@id": `${url}#website` },
+      mainEntity: { "@id": `${url}#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${url}#person`,
+      name: profile.name,
+      url,
+      image: new URL(photo.src, Astro.site).href,
+      jobTitle: profile.jobTitle,
+      description: profile.about[0],
+      email: `mailto:${profile.email}`,
+      sameAs: socials.map((s) => s.href),
+      address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
+      worksFor: { "@type": "Organization", name: jobs[0].company },
+      alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
+      hasCredential: certifications.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.name })),
+      knowsAbout: skillGroups.flatMap((g) => g.skills.map(skillName)),
+    },
+  ],
+};
+---
+
+<BaseLayout schema={schema}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header />
+  <main id="main">
+    <Hero />
+    <About />
+    <Experience />
+    <Skills />
+    <Projects />
+    <Contact />
+  </main>
+  <Footer />
+  <script>
+    import "../scripts/site";
+  </script>
+</BaseLayout>

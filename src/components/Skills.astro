@@ -1,0 +1,68 @@
+---
+// Each group is a constellation: one star per skill, joined in order. Rows have
+// a fixed height, so the lines meet the stars at any width without a script.
+import { skillGroups, skillName, skillNote } from "../data/skills";
+import Stars from "./Stars.astro";
+
+const path = [4, 17, 9, 26, 14, 3, 21, 30, 12, 6, 24, 15, 2, 19, 28, 10, 5];
+const groups = skillGroups.map((group, g) => ({
+  ...group,
+  stars: group.skills.map((skill, i) => ({ name: skillName(skill), note: skillNote(skill), x: path[(i + g * 5) % path.length], size: 7 + ((i * 5 + g * 3) % 4) * 2 })),
+}));
+---
+
+<section class="section skills" id="skills">
+  <Stars seed={42} />
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Skills</h2>
+      <p>What I work with</p>
+    </div>
+    <div class="map">
+      {groups.map((group) => (
+        <div class="group">
+          <h3>{group.title}</h3>
+          <div class="shape">
+            <svg viewBox={`0 0 100 ${group.stars.length}`} preserveAspectRatio="none" aria-hidden="true">
+              <polyline pathLength="1" points={group.stars.map((s, i) => `${s.x},${i + 0.5}`).join(" ")} />
+            </svg>
+            <ul>
+              {group.stars.map((s) => (
+                <li style={`--x:${s.x}%;--s:${s.size}px`}>{s.name}{s.note && <small>{s.note}</small>}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills { position: relative; background: var(--surface); }
+  .wrap { position: relative; }
+  .map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.5rem 2rem; }
+  .shape { position: relative; margin-top: 1.25rem; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polyline { fill: none; stroke: light-dark(oklch(0.62 0.12 250), oklch(0.62 0.13 285)); stroke-width: 1.5px; vector-effect: non-scaling-stroke; opacity: 0.55; transition: opacity 0.3s; }
+  .group:hover polyline { opacity: 1; }
+  li { position: relative; display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding-left: calc(var(--x) + 1rem); font-weight: 600; line-height: 1.15; transition: translate 0.25s var(--ease); }
+  li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: light-dark(oklch(0.45 0.16 260), oklch(0.98 0.02 90));
+    box-shadow: 0 0 0.9rem 0.1rem light-dark(oklch(0.55 0.16 255 / 0.35), oklch(0.75 0.15 280 / 0.9));
+    translate: -50% -50%;
+    transition: scale 0.25s var(--ease), background-color 0.25s, box-shadow 0.25s;
+  }
+  .group:hover li::before { background: var(--bolt); box-shadow: 0 0 1.1rem 0.25rem var(--bolt); }
+  li:hover::before { scale: 1.7; }
+  small { color: var(--ink-soft); font-size: 0.8125rem; font-weight: 500; }
+  @media (max-width: 64rem) { .map { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 36rem) { .map { grid-template-columns: 1fr; } li { height: 2.125rem; } }
+</style>

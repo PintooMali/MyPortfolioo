@@ -1,0 +1,67 @@
+---
+// Two mountain ridges and a pine forest, drawn once at build time. The forest
+// is the colour of the next section, so the scene grows out of the page.
+interface Props {
+  /** Draws the hero's hills again without repeating their markup. */
+  again?: boolean;
+}
+const { again = false } = Astro.props;
+const W = 1600;
+let s = 11;
+const random = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const wave = (x: number, base: number, amp: number, k: number, shift: number) =>
+  base + amp * (Math.sin(x * k + shift) * 0.6 + Math.sin(x * k * 2.7 + shift * 2) * 0.28 + Math.sin(x * k * 6.1 + shift) * 0.12);
+
+const ridge = (base: number, amp: number, k: number, shift: number) => {
+  let d = `M0 300`;
+  for (let x = 0; x <= W; x += 20) d += `L${x} ${wave(x, base, amp, k, shift).toFixed(0)}`;
+  return `${d}V300Z`;
+};
+
+const ground = (x: number) => wave(x, 252, 26, 0.0042, 0.6);
+let forest = `M0 302`;
+for (let x = 0; x <= W; x += 40) forest += `L${x} ${ground(x).toFixed(0)}`;
+forest += `V302Z`;
+for (let x = -6; x < W + 6; x += 9 + random() * 17) {
+  const h = 26 + random() ** 2 * 78;
+  const w = h * 0.19;
+  const top = ground(x) + 5 - h;
+  const tiers = 5;
+  let left = "";
+  let right = "";
+  for (let i = 1; i <= tiers; i++) {
+    const y = (top + (h * i) / tiers).toFixed(0);
+    const out = w * (i / tiers) * (0.85 + random() * 0.3);
+    right += `L${(x + out).toFixed(0)} ${y}L${(x + out * 0.45).toFixed(0)} ${y}`;
+    left = `L${(x - out * 0.45).toFixed(0)} ${y}L${(x - out).toFixed(0)} ${y}` .split("L").filter(Boolean).reverse().map((p) => `L${p}`).join("") + left;
+  }
+  forest += `M${x.toFixed(0)} ${top.toFixed(0)}${right}${left}Z`;
+}
+---
+
+<div class:list={["horizon", { again }]} aria-hidden="true">
+  {([["far", ridge(120, 62, 0.0061, 1.9)], ["mid", ridge(190, 44, 0.0083, 4.2)], ["near", forest]] as const).map(([name, d]) => (
+    <svg class={name} viewBox={`0 0 ${W} 300`} preserveAspectRatio="xMidYMax slice">
+      {again ? <use href={`#hills-${name}`} /> : <path id={`hills-${name}`} d={d} />}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .horizon { position: absolute; z-index: 2; inset: auto 0 -1px; height: clamp(11rem, 19vw, 19rem); pointer-events: none; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  path { transition: fill 1.1s; }
+  .far { color: light-dark(oklch(0.79 0.075 232), oklch(0.31 0.095 290)); }
+  .mid { color: light-dark(oklch(0.66 0.09 225), oklch(0.235 0.075 278)); }
+  .near { color: var(--paper); }
+  path { fill: currentColor; }
+  /* The layers part as the page scrolls. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .horizon:not(.again) .far { animation: sink linear both; --by: 7rem; }
+      .horizon:not(.again) .mid { animation: sink linear both; --by: 3.5rem; }
+      .horizon:not(.again) :is(.far, .mid) { animation-timeline: scroll(root); animation-range: 0 100vh; }
+    }
+  }
+  @keyframes sink { to { transform: translateY(var(--by)); } }
+</style>

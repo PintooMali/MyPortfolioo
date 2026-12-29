@@ -1,0 +1,129 @@
+---
+import { Menu, Moon, Sun } from "@lucide/astro";
+import { navLinks } from "../data/site";
+import { profile } from "../data/profile";
+import Bolt from "./Bolt.astro";
+
+interface Props {
+  /** Prefix for section links when the header is not on the home page. */
+  base?: string;
+}
+const { base = "" } = Astro.props;
+---
+
+<header class="header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href={base || "#top"}>
+      <Bolt />
+      {profile.name}
+    </a>
+
+    <nav class="desktop" aria-label="Main">
+      <ul>
+        {navLinks.map((l) => <li><a href={`${base}#${l.id}`} data-nav={l.id}>{l.label}</a></li>)}
+        <li><a href="/anime-realm/">Anime Realm</a></li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between day and night theme">
+        <Moon size={20} class="to-night" aria-hidden="true" />
+        <Sun size={20} class="to-day" aria-hidden="true" />
+      </button>
+      <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu">
+        <Menu size={22} aria-hidden="true" />
+      </button>
+    </div>
+
+    <nav id="menu" popover aria-label="Main">
+      <ul>
+        {navLinks.map((l) => <li><a href={`${base}#${l.id}`}>{l.label}</a></li>)}
+        <li><a href="/anime-realm/">Anime Realm</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    height: var(--header);
+    transition: background-color 0.3s;
+  }
+  .header[data-scrolled] { background: color-mix(in oklab, var(--paper) 82%, transparent); backdrop-filter: blur(14px); }
+  .bar { display: flex; align-items: center; gap: 1rem; height: 100%; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-right: auto;
+    font-weight: 750;
+    font-size: 1.125rem;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand :global(svg) { color: var(--bolt); }
+  :global(:root) .brand :global(path) { stroke: light-dark(var(--ink), transparent); stroke-width: 12; stroke-linejoin: round; paint-order: stroke; }
+
+  .desktop ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); }
+  .desktop a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 550;
+    text-decoration: underline transparent 3px;
+    text-underline-offset: 0.45em;
+    transition: text-decoration-color 0.2s;
+    white-space: nowrap;
+  }
+  .desktop a:hover { text-decoration-color: currentColor; }
+  .desktop a[aria-current] { text-decoration-color: var(--bolt); }
+
+  .actions { display: flex; gap: 0.25rem; margin-right: -0.7rem; }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 0.2s;
+  }
+  .icon-btn:hover { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+  .menu-btn { display: none; }
+
+  .to-day { display: none; }
+  :global(:root[data-theme="dark"]) .to-day { display: block; }
+  :global(:root[data-theme="dark"]) .to-night { display: none; }
+
+  #menu {
+    position: fixed;
+    inset: var(--header) 0 auto 0;
+    width: 100%;
+    padding: 0.5rem var(--gutter) 1.5rem;
+    border: 0;
+    background: var(--sky);
+    color: var(--ink);
+  }
+  #menu::backdrop { top: var(--header); background: rgb(5 10 35 / 0.45); }
+  #menu a {
+    display: block;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line-sky);
+    font-size: 1.375rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  #menu li:last-child a { border-bottom: 0; }
+
+  @media (max-width: 58rem) {
+    .desktop { display: none; }
+    .menu-btn { display: grid; }
+  }
+</style>
